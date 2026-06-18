@@ -1,0 +1,8 @@
+target/
+agent-content-ui/
+.git/
+.vscode/
+.codemie/
+data/
+uploads/
+*.md

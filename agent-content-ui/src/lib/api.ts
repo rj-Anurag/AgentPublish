@@ -1,17 +1,25 @@
 import type { PlatformType } from '../store/useAppStore';
 
-const BASE_URL = '/api';
+// Set VITE_API_BASE_URL (e.g. https://agentpublish-backend.onrender.com) when the
+// frontend and backend are hosted on different domains (Vercel + Render).
+// Leave unset when using Nginx reverse-proxy (Docker Compose).
+const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '';
+const BASE_URL = `${API_ORIGIN}/api`;
 
-const DEFAULT_BACKEND_ORIGIN = `${window.location.protocol}//127.0.0.1:8080`;
+const DEFAULT_DEV_BACKEND = `${window.location.protocol}//127.0.0.1:8080`;
 
 export const resolveMediaUrl = (url?: string) => {
   if (!url) return '';
   if (/^https?:\/\//i.test(url)) return url;
   if (url.startsWith('/')) {
+    // API_ORIGIN is set  → separate-domain deployment (Vercel + Render)
+    if (API_ORIGIN) return `${API_ORIGIN}${url}`;
+    // DEV without VITE_API_BASE_URL → Vite dev server proxying to local backend
     if (import.meta.env.DEV) {
-      const backendOrigin = (import.meta.env.VITE_BACKEND_ORIGIN as string | undefined) || DEFAULT_BACKEND_ORIGIN;
-      return `${backendOrigin}${url}`;
+      const origin = (import.meta.env.VITE_BACKEND_ORIGIN as string | undefined) || DEFAULT_DEV_BACKEND;
+      return `${origin}${url}`;
     }
+    // Docker Compose → Nginx handles /uploads on the same origin
     return url;
   }
   return url;
