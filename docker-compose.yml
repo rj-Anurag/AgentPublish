@@ -1,0 +1,51 @@
+services:
+
+  # ── Spring Boot backend ──────────────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agentpublish-backend
+    restart: unless-stopped
+    environment:
+      # Database
+      DATABASE_JDBC_URL:      ${DATABASE_JDBC_URL}
+      DATABASE_USERNAME:      ${DATABASE_USERNAME}
+      DATABASE_PASSWORD:      ${DATABASE_PASSWORD}
+      # Google OAuth2
+      GOOGLE_CLIENT_ID:       ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET:   ${GOOGLE_CLIENT_SECRET}
+      # GitHub OAuth2
+      GITHUB_CLIENT_ID:       ${GITHUB_CLIENT_ID}
+      GITHUB_CLIENT_SECRET:   ${GITHUB_CLIENT_SECRET}
+      # Email / OTP
+      SMTP_USERNAME:          ${SMTP_USERNAME}
+      SMTP_PASSWORD:          ${SMTP_PASSWORD}
+      # Credential vault key  (Spring relaxed binding: APP_VAULT_MASTER_KEY → app.vault.master-key)
+      APP_VAULT_MASTER_KEY:   ${VAULT_MASTER_KEY}
+    volumes:
+      # Persist uploaded media across container restarts
+      - uploads_data:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider",
+             "http://localhost:8080/v3/api-docs"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s   # Spring Boot + Hibernate DDL update needs time
+
+  # ── React frontend (Nginx) ───────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./agent-content-ui
+      dockerfile: Dockerfile
+    container_name: agentpublish-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  uploads_data:
