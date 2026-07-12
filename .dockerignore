@@ -1,0 +1,11 @@
+.git
+.github
+.vscode
+target
+uploads
+data
+agent-content-ui/node_modules
+agent-content-ui/dist
+agent-content-ui/.env*
+*.log
+.DS_Store
