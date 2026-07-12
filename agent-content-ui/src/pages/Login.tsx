@@ -13,11 +13,14 @@ export function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const apiOrigin = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '').replace(/\/$/, '');
+
   const { initApp } = useAppStore();
   const navigate = useNavigate();
 
   const handleOAuthLogin = (provider: 'google' | 'github') => {
-    window.location.href = `/oauth2/authorization/${provider}`;
+    const oauthBase = apiOrigin || window.location.origin;
+    window.location.href = `${oauthBase}/oauth2/authorization/${provider}`;
   };
 
   const handleRequestOtp = async (e: React.FormEvent) => {
